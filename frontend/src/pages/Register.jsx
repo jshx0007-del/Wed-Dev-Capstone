@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -23,16 +23,18 @@ export default function Register() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="auth-logo"></div>
+    <div className="auth">
+      <div className="auth-aside">
+        <h2>ShopEasy</h2>
+        <p>Create an account to add products to your cart and track your orders.</p>
+      </div>
+      <div className="auth-form">
         <div>
-          <h2>Create account</h2>
-          <p className="auth-subtitle">Join ShopEasy — it's free and takes 30 seconds</p>
+          <h1>Create account</h1>
+          <p className="muted">It only takes your name, email and a password.</p>
         </div>
-        <hr className="auth-divider" />
-        {error && <div className="alert error">{error}</div>}
-        <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {error && <div className="alert error" role="alert">{error}</div>}
+        <form onSubmit={onSubmit} className="stack">
           <label>
             Full name
             <input
@@ -69,18 +71,16 @@ export default function Register() {
               value={form.password}
               onChange={onChange}
             />
-            <span className="hint">Use at least 6 characters</span>
-          </label>
-          <button type="submit" disabled={busy} className="lg" style={{ marginTop: 4 }}>
-            {busy ? '⏳ Creating…' : 'Create account → '}
+                      </label>
+          <button type="submit" disabled={busy} className="lg">
+            {busy ? 'Creating account…' : 'Create account'}
           </button>
         </form>
-        <p style={{ textAlign: 'center', fontSize: '.875rem', color: 'var(--fg-muted)' }}>
+        <p className="auth-switch">
           Already registered?{' '}
-          <Link to="/login" style={{ fontWeight: 600 }}>Sign in</Link>
+          <Link to="/login">Sign in</Link>
         </p>
       </div>
     </div>
   );
 }
-

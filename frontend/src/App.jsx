@@ -1,4 +1,10 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, Link, useLocation } from 'react-router-dom';
+import Wishlist from './pages/Wishlist.jsx';
+import Help from './pages/Help.jsx';
+import About from './pages/About.jsx';
+import Contact from './pages/Contact.jsx';
+import NotFound from './pages/NotFound.jsx';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Home from './pages/Home.jsx';
@@ -14,6 +20,9 @@ import AdminOrders from './pages/admin/AdminOrders.jsx';
 import AdminReport from './pages/admin/AdminReport.jsx';
 
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
+
   return (
     <>
       <Navbar />
@@ -33,9 +42,25 @@ export default function App() {
           <Route path="/admin/orders"   element={<ProtectedRoute adminOnly><AdminOrders /></ProtectedRoute>} />
           <Route path="/admin/report"   element={<ProtectedRoute adminOnly><AdminReport /></ProtectedRoute>} />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/wishlist" element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
+
+          <Route path="/help" element={<Help />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <footer className="footer">
+        <div className="footer-inner">
+          <span className="brand">ShopEasy</span>
+          <nav aria-label="Footer">
+            <Link to="/about">About</Link>
+            <Link to="/help">Help</Link>
+            <Link to="/contact">Contact</Link>
+          </nav>
+          <p>Prices in Indian rupees. Cash on Delivery at checkout.</p>
+        </div>
+      </footer>
     </>
   );
 }

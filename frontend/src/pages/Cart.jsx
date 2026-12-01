@@ -1,6 +1,7 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
+import { ProductImage, EmptyState, QtyStepper, money } from '../components/ui.jsx';
 
 export default function Cart() {
   const { cart, updateItem, removeItem } = useCart();
@@ -12,110 +13,43 @@ export default function Cart() {
   };
 
   if (!cart.items.length) return (
-    <div className="empty-state" style={{ marginTop: 40 }}>
-      <span className="empty-icon"></span>
-      <h3>Your cart is empty</h3>
-      <p>Looks like you haven't added anything yet. Start shopping!</p>
+    <EmptyState title="Your cart is empty" text="Products you add will appear here.">
       <Link to="/" className="btn">Browse products</Link>
-    </div>
+    </EmptyState>
   );
 
   return (
     <>
       <div className="section-head">
-        <h2>Your cart</h2>
+        <h1>Your cart</h1>
         <span className="muted">{cart.items.length} item{cart.items.length !== 1 ? 's' : ''}</span>
       </div>
 
-      {error && <div className="alert error" style={{ marginBottom: 16 }}>{error}</div>}
+      {error && <div className="alert error" role="alert">{error}</div>}
 
-      <div className="table-wrap">
-        <table className="cart-table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th style={{ textAlign: 'center' }}>Price</th>
-              <th style={{ textAlign: 'center' }}>Qty</th>
-              <th style={{ textAlign: 'right' }}>Subtotal</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {cart.items.map(({ product, quantity }) => (
-              <tr key={product._id}>
-                <td>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <img
-                      src={product.imageUrl || `https://placehold.co/60x60/eef2ff/4f46e5?text=P`}
-                      alt={product.name}
-                      style={{ width: 52, height: 52, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
-                    />
-                    <div>
-                      <p className="product-name">{product.name}</p>
-                      <p className="product-category">{product.category}</p>
-                    </div>
-                  </div>
-                </td>
-                <td style={{ textAlign: 'center' }}>
-                  <span style={{ fontWeight: 600 }}>₹{product.price.toLocaleString('en-IN')}</span>
-                </td>
-                <td style={{ textAlign: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                    <button
-                      className="secondary sm"
-                      style={{ width: 30, height: 30, padding: 0 }}
-                      onClick={() => quantity > 1 && run(() => updateItem(product._id, quantity - 1))}
-                      disabled={quantity <= 1}
-                    >−</button>
-                    <input
-                      type="number"
-                      min="1"
-                      max={product.stock}
-                      value={quantity}
-                      className="qty-input"
-                      onChange={(e) => e.target.value && run(() => updateItem(product._id, Number(e.target.value)))}
-                    />
-                    <button
-                      className="secondary sm"
-                      style={{ width: 30, height: 30, padding: 0 }}
-                      onClick={() => run(() => updateItem(product._id, quantity + 1))}
-                      disabled={quantity >= product.stock}
-                    >+</button>
-                  </div>
-                </td>
-                <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand)' }}>
-                  ₹{(product.price * quantity).toLocaleString('en-IN')}
-                </td>
-                <td>
-                  <button
-                    className="link danger"
-                    style={{ color: 'var(--danger)', fontSize: '.8rem' }}
-                    onClick={() => run(() => removeItem(product._id))}
-                  >✕ Remove</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <div className="split">
+        <ul className="line-list">
+          {cart.items.map(({ product, quantity }) => (
+            <li className="cart-line" key={product._id}>
+              <ProductImage product={product} className="thumb" />
+              <div>
+                <Link to={`/products/${product._id}`} className="product-name">{product.name}</Link>
+                <p className="muted">{money(product.price)} each</p>
+                <button type="button" className="link subtle" onClick={() => run(() => removeItem(product._id))}>Remove</button>
+              </div>
+              <QtyStepper value={quantity} max={product.stock}
+                onStep={(n) => n >= 1 && run(() => updateItem(product._id, n))}
+                onInput={(e) => e.target.value && run(() => updateItem(product._id, Number(e.target.value)))} />
+              <span className="line-total">{money(product.price * quantity)}</span>
+            </li>
+          ))}
+        </ul>
 
-      <div style={{
-        display: 'flex',
-        justifyContent: 'flex-end',
-        marginTop: 24,
-        gap: 16,
-        alignItems: 'center',
-        flexWrap: 'wrap',
-      }}>
-        <div style={{ textAlign: 'right' }}>
-          <p className="muted" style={{ marginBottom: 2 }}>Subtotal</p>
-          <span style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--brand)' }}>
-            ₹{cart.subtotal.toLocaleString('en-IN')}
-          </span>
-        </div>
-        <Link to="/checkout" className="btn lg">Proceed to checkout → </Link>
+        <aside className="panel sticky">
+          <div className="summary-total"><span>Subtotal</span><strong>{money(cart.subtotal)}</strong></div>
+          <Link to="/checkout" className="btn lg block">Checkout</Link>
+        </aside>
       </div>
     </>
   );
 }
-

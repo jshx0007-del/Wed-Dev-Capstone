@@ -1,8 +1,10 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import WishlistButton from '../components/WishlistButton.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import { ProductImage, StockNote, Spinner, EmptyState, QtyStepper, money } from '../components/ui.jsx';
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -27,103 +29,52 @@ export default function ProductDetail() {
   }, [toast]);
 
   if (error && !product) return (
-    <div className="empty-state">
-      <span className="empty-icon"></span>
-      <h3>Product not found</h3>
-      <p>{error}</p>
-      <button className="secondary" onClick={() => navigate('/')}>← Back to shop</button>
-    </div>
+    <EmptyState title="Product not found" text={error}>
+      <button type="button" className="secondary" onClick={() => navigate('/')}>Back to shop</button>
+    </EmptyState>
   );
-  if (!product) return <div className="loading-wrap"><div className="spinner" /></div>;
+  if (!product) return <Spinner />;
 
   const add = async () => {
     setError('');
-    try { await addItem(product._id, Number(qty)); setToast('Added to cart!'); }
+    try { await addItem(product._id, Number(qty)); setToast('Added to cart.'); }
     catch (e) { setError(e.message); }
   };
 
-  const stockBadge = () => {
-    if (product.stock === 0) return <span className="badge out-stock">Out of stock</span>;
-    if (product.stock <= 5) return <span className="badge low-stock">Only {product.stock} left</span>;
-    return <span className="badge in-stock">In stock ({product.stock})</span>;
-  };
+  const clamp = (n) => Math.max(1, Math.min(product.stock, n));
 
   return (
     <div className="detail">
-      <div className="detail-img-wrap">
-        <img
-          className="detail-img"
-          src={product.imageUrl || `https://placehold.co/600x450/eef2ff/4f46e5?text=${encodeURIComponent(product.name)}`}
-          alt={product.name}
-        />
+      <div className="photo-wrap">
+        <div className="detail-photo">
+          <ProductImage product={product} />
+        </div>
+        <WishlistButton product={product} />
       </div>
 
       <div className="detail-info">
-        <div>
-          <p className="breadcrumb">
-            <Link to="/">Shop</Link> › {product.category}
-          </p>
-        </div>
-        <div>
-          <p className="product-category">{product.category}</p>
-          <h1 style={{ marginTop: 4 }}>{product.name}</h1>
-        </div>
-        <span className="price lg">₹{product.price.toLocaleString('en-IN')}</span>
-        {stockBadge()}
-        {product.description && (
-          <p style={{ color: 'var(--fg-muted)', fontSize: '.9rem', lineHeight: 1.7 }}>
-            {product.description}
-          </p>
-        )}
-        {error && <div className="alert error">{error}</div>}
-        {toast && <div className="alert success">{toast} — <Link to="/cart">View cart</Link></div>}
+        <p className="breadcrumb"><Link to="/">Shop</Link> / {product.category}</p>
+        <h1>{product.name}</h1>
+        <span className="price lg">{money(product.price)}</span>
+        <StockNote stock={product.stock} showCount />
+        {product.description && <p className="description">{product.description}</p>}
+        {error && <div className="alert error" role="alert">{error}</div>}
+        {toast && <div className="alert success" role="status">{toast} <Link to="/cart">View cart</Link></div>}
         {!isAdmin && (
-          <div>
-            {user ? (
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <button
-                    className="secondary sm"
-                    type="button"
-                    onClick={() => setQty(q => Math.max(1, q - 1))}
-                    disabled={qty <= 1}
-                    style={{ width: 36, height: 36, padding: 0 }}
-                  >−</button>
-                  <input
-                    type="number"
-                    min="1"
-                    max={product.stock}
-                    value={qty}
-                    onChange={(e) => setQty(Math.max(1, Math.min(product.stock, Number(e.target.value))))}
-                    style={{ width: 64, textAlign: 'center' }}
-                  />
-                  <button
-                    className="secondary sm"
-                    type="button"
-                    onClick={() => setQty(q => Math.min(product.stock, q + 1))}
-                    disabled={qty >= product.stock}
-                    style={{ width: 36, height: 36, padding: 0 }}
-                  >+</button>
-                </div>
-                <button disabled={!product.stock} onClick={add} className="lg" style={{ flex: 1 }}>
-                  Add to cart
-                </button>
-              </div>
-            ) : (
-              <Link to="/login" className="btn lg" style={{ marginTop: 8, width: '100%' }}>
-                Login to buy
-              </Link>
-            )}
-          </div>
+          user ? (
+            <div className="buy-row">
+              <QtyStepper value={qty} max={product.stock}
+                onStep={(n) => setQty(clamp(n))}
+                onInput={(e) => setQty(clamp(Number(e.target.value)))} />
+              <button type="button" disabled={!product.stock} onClick={add} className="lg">
+                {product.stock ? 'Add to cart' : 'Out of stock'}
+              </button>
+            </div>
+          ) : (
+            <div className="buy-row"><Link to="/login" className="btn lg">Sign in to buy</Link></div>
+          )
         )}
       </div>
-
-      {toast && (
-        <div className="toast-portal">
-          <div className="toast success">{toast}</div>
-        </div>
-      )}
     </div>
   );
 }
-

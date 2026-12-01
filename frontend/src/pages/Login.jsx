@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -24,16 +24,18 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="auth-logo"></div>
+    <div className="auth">
+      <div className="auth-aside">
+        <h2>ShopEasy</h2>
+        <p>Your cart and orders, in one place.</p>
+      </div>
+      <div className="auth-form">
         <div>
-          <h2>Welcome back</h2>
-          <p className="auth-subtitle">Sign in to your ShopEasy account</p>
+          <h1>Welcome back</h1>
+          <p className="muted">Sign in to your ShopEasy account.</p>
         </div>
-        <hr className="auth-divider" />
-        {error && <div className="alert error">{error}</div>}
-        <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {error && <div className="alert error" role="alert">{error}</div>}
+        <form onSubmit={onSubmit} className="stack">
           <label>
             Email address
             <input
@@ -58,16 +60,15 @@ export default function Login() {
               onChange={onChange}
             />
           </label>
-          <button type="submit" disabled={busy} className="lg" style={{ marginTop: 4 }}>
-            {busy ? '⏳ Signing in…' : 'Sign in → '}
+          <button type="submit" disabled={busy} className="lg">
+            {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
-        <p style={{ textAlign: 'center', fontSize: '.875rem', color: 'var(--fg-muted)' }}>
+        <p className="auth-switch">
           No account?{' '}
-          <Link to="/register" style={{ fontWeight: 600 }}>Create one free</Link>
+          <Link to="/register">Create one free</Link>
         </p>
       </div>
     </div>
   );
 }
-

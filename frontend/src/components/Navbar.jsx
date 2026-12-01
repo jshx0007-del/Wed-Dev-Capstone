@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { Icon, initialsOf } from './ui.jsx';
 
 export default function Navbar() {
   const { user, isAdmin, logout } = useAuth();
@@ -9,60 +10,57 @@ export default function Navbar() {
   const { dark, toggle } = useTheme();
   const navigate = useNavigate();
 
-  const initials = user?.name
-    ? user.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-    : '';
-
   return (
     <header className="nav">
-      <Link to="/" className="brand">ShopEasy</Link>
+      <div className="nav-inner">
+        <Link to="/" className="brand">ShopEasy</Link>
 
-      <nav>
-        <NavLink to="/" end>Shop</NavLink>
-        {user && !isAdmin && (
-          <NavLink to="/cart" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            Cart
-            {count > 0 && <span className="cart-count">{count}</span>}
-          </NavLink>
-        )}
-        {user && <NavLink to="/orders">My Orders</NavLink>}
-        {isAdmin && (
-          <>
-            <NavLink to="/admin/products">Products</NavLink>
-            <NavLink to="/admin/orders">Orders</NavLink>
-            <NavLink to="/admin/report">Report</NavLink>
-          </>
-        )}
-      </nav>
+        <nav className="nav-links" aria-label="Main">
+          <NavLink to="/" end>Shop</NavLink>
+          {user && <NavLink to="/orders" end>My orders</NavLink>}
+          {isAdmin && (
+            <>
+              <NavLink to="/admin/products">Products</NavLink>
+              <NavLink to="/admin/orders">Orders</NavLink>
+              <NavLink to="/admin/report">Report</NavLink>
+            </>
+          )}
+        </nav>
 
-      <div className="nav-user">
-        <button
-          className="theme-toggle"
-          onClick={toggle}
-          title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-label="Toggle dark mode"
-        >
-          {dark ? '☀️' : '🌙'}
-        </button>
+        <div className="nav-user">
+          <button type="button" className="icon-btn" onClick={toggle}
+            title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+            <Icon name={dark ? 'sun' : 'moon'} />
+          </button>
 
-        {user ? (
-          <>
-            <NavLink to="/profile" className="nav-avatar" title={`${user.name}'s profile`}>
-              {initials}
-            </NavLink>
-            <span className="nav-greeting">
-              {user.name.split(' ')[0]}{isAdmin && ' (Admin)'}
-            </span>
-            <button className="secondary sm" onClick={async () => { await logout(); navigate('/'); }}>
-              Logout
-            </button>
-          </>
-        ) : (
-          <>
-            <NavLink to="/login">Login</NavLink>
-            <NavLink to="/register" className="btn-nav-register">Register</NavLink>
-          </>
-        )}
+          {user ? (
+            <>
+              {!isAdmin && (
+                <NavLink to="/wishlist" className="icon-btn" aria-label="Wishlist" title="Wishlist">
+                  <Icon name="heart" size={20} />
+                </NavLink>
+              )}
+              {!isAdmin && (
+                <NavLink to="/cart" className="icon-btn cart-link" aria-label={`Cart, ${count} items`} title="Cart">
+                  <Icon name="bag" size={20} />
+                  {count > 0 && <span className="cart-count">{count}</span>}
+                </NavLink>
+              )}
+              <NavLink to="/profile" className="nav-avatar" title={`${user.name}'s profile${isAdmin ? ' (Admin)' : ''}`}>
+                {initialsOf(user.name)}
+              </NavLink>
+              <button type="button" className="link subtle" onClick={async () => { await logout(); navigate('/'); }}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className="nav-signin">Sign in</NavLink>
+              <NavLink to="/register" className="btn sm">Create account</NavLink>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );
